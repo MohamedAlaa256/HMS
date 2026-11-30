@@ -1,55 +1,95 @@
-namespace Hotel_Management_System
-{
+namespace Hotel_Management_System;
+using Microsoft.Data.SqlClient;
+
     public partial class Form1 : Form
     {
-        public Form1()
+       
+    SqlConnection con;
+    public Form1()
         {
             InitializeComponent();
-        }
+        con = new SqlConnection(Database.connectionstring);
+    }
 
-        private void button1_Click(object sender, EventArgs e)
+    private void button1_Click(object sender, EventArgs e)
+    {
+
+        string username = txtUsername.Text.Trim();
+        string password = txtPassword.Text;
+
+        // Username validation
+        if (string.IsNullOrWhiteSpace(username))
         {
-            string username = txtUsername.Text.Trim();
-            string password = txtPassword.Text;
-
-            // Username validation
-            if (string.IsNullOrWhiteSpace(username))
-            {
-                ShowError("Enter your username.", txtUsername);
-                return;
-            }
-
-            if (username.Length < 3)
-            {
-                ShowError("Username must be at least 3 characters.", txtUsername);
-                return;
-            }
-
-            // Password validation
-            if (string.IsNullOrWhiteSpace(password))
-            {
-                ShowError("Enter your password.", txtPassword);
-                return;
-            }
-
-            if (password.Length < 8)
-            {
-                ShowError("Password must be at least 8 characters.", txtPassword);
-                return;
-            }
-
-            if (!password.Any(char.IsLetter) || !password.Any(char.IsDigit))
-            {
-                ShowError("Password must contain at least one letter and one number.", txtPassword);
-                return;
-
-            }
-
-            // Open Main Form
-            MainForm frm = new MainForm();
-            frm.Show();
-            Hide();
+            ShowError("Enter your username.", txtUsername);
+            return;
         }
+
+        if (username.Length < 3)
+        {
+            ShowError("Username must be at least 3 characters.", txtUsername);
+            return;
+        }
+
+        // Password validation
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            ShowError("Enter your password.", txtPassword);
+            return;
+        }
+
+        if (password.Length < 8)
+        {
+            ShowError("Password must be at least 8 characters.", txtPassword);
+            return;
+        }
+        try
+        {
+            con.Open();
+
+            string query = @"SELECT UserID, Username, PasswordHash, Role
+                         FROM Users
+                         WHERE Username = @Username";
+
+            SqlCommand cmd = new SqlCommand(query, con);
+
+            cmd.Parameters.AddWithValue("@Username", username);
+
+            SqlDataReader reader = cmd.ExecuteReader();
+
+            if (reader.Read())
+            {
+                string storedPassword = reader["PasswordHash"].ToString();
+
+                if (password == storedPassword)
+                {
+                    MessageBox.Show("Login successful!");
+
+                    MainForm frm = new MainForm();
+                    frm.Show();
+                    this.Hide();
+                }
+                else
+                {
+                    MessageBox.Show("Incorrect password.");
+                }
+            }
+            else
+            {
+                MessageBox.Show("Username does not exist.");
+            }
+
+            reader.Close();
+            cmd.Dispose();
+            con.Close();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Database error: " + ex.Message);
+
+            if (con.State == System.Data.ConnectionState.Open)
+                con.Close();
+        }
+    }
 
         private void button2_Click(object sender, EventArgs e)
         {
@@ -71,4 +111,3 @@ namespace Hotel_Management_System
             field.SelectAll();
         }
     }
-}

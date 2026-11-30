@@ -70,8 +70,10 @@
             txtGuestID.Location = new Point(63, 138);
             txtGuestID.Multiline = true;
             txtGuestID.Name = "txtGuestID";
+            txtGuestID.ReadOnly = true;
             txtGuestID.Size = new Size(263, 27);
             txtGuestID.TabIndex = 9;
+            txtGuestID.ReadOnlyChanged += GuestUserControl_Load;
             // 
             // label4
             // 
