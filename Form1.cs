@@ -1,19 +1,18 @@
 namespace Hotel_Management_System;
 using Microsoft.Data.SqlClient;
 
-    public partial class Form1 : Form
-    {
-       
+public partial class Form1 : Form
+{
     SqlConnection con;
+
     public Form1()
-        {
-            InitializeComponent();
+    {
+        InitializeComponent();
         con = new SqlConnection(Database.connectionstring);
     }
 
     private void button1_Click(object sender, EventArgs e)
     {
-
         string username = txtUsername.Text.Trim();
         string password = txtPassword.Text;
 
@@ -42,13 +41,14 @@ using Microsoft.Data.SqlClient;
             ShowError("Password must be at least 8 characters.", txtPassword);
             return;
         }
+
         try
         {
             con.Open();
 
             string query = @"SELECT UserID, Username, PasswordHash, Role
-                         FROM Users
-                         WHERE Username = @Username";
+                             FROM Users
+                             WHERE Username = @Username";
 
             SqlCommand cmd = new SqlCommand(query, con);
 
@@ -64,7 +64,9 @@ using Microsoft.Data.SqlClient;
                 {
                     MessageBox.Show("Login successful!");
 
-                    MainForm frm = new MainForm();
+                    string role = reader["Role"].ToString() ?? "";
+
+                    MainForm frm = new MainForm(role);
                     frm.Show();
                     this.Hide();
                 }
@@ -91,23 +93,23 @@ using Microsoft.Data.SqlClient;
         }
     }
 
-        private void button2_Click(object sender, EventArgs e)
-        {
-            Application.Exit();
-        }
-
-        private void Form1_Load(object sender, EventArgs e)
-        {
-            label2.Text = "Username";
-
-            AcceptButton = button1;
-        }
-
-        // Display validation errors
-        private void ShowError(string message, TextBox field)
-        {
-            MessageBox.Show(message,"Login",MessageBoxButtons.OK,MessageBoxIcon.Warning);
-            field.Focus();
-            field.SelectAll();
-        }
+    private void button2_Click(object sender, EventArgs e)
+    {
+        Application.Exit();
     }
+
+    private void Form1_Load(object sender, EventArgs e)
+    {
+        label2.Text = "Username";
+
+        AcceptButton = button1;
+    }
+
+    // Display validation errors
+    private void ShowError(string message, TextBox field)
+    {
+        MessageBox.Show(message, "Login", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        field.Focus();
+        field.SelectAll();
+    }
+}

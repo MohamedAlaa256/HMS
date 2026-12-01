@@ -12,9 +12,12 @@ namespace Hotel_Management_System
 {
     public partial class MainForm : Form
     {
-        public MainForm()
+        private readonly string currentRole;
+
+        public MainForm(string role)
         {
             InitializeComponent();
+            currentRole = role;
         }
 
         private void LoadPage(UserControl page)
@@ -54,6 +57,13 @@ namespace Hotel_Management_System
 
         private void btnUsers_Click(object sender, EventArgs e)
         {
+            if (!string.Equals(currentRole, "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("You are not authorized to open the Users page.", "Access Denied",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             LoadPage(new UsersControl());
         }
 
