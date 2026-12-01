@@ -112,4 +112,12 @@ public partial class Form1 : Form
         field.Focus();
         field.SelectAll();
     }
+
+    private void txtPassword_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Enter)
+        {
+            button1.PerformClick();   
+        }
+    }
 }
