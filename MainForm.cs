@@ -12,9 +12,12 @@ namespace Hotel_Management_System
 {
     public partial class MainForm : Form
     {
-        public MainForm()
+        private readonly string currentRole;
+
+        public MainForm(string role)
         {
             InitializeComponent();
+            currentRole = role;
         }
 
         private void LoadPage(UserControl page)
@@ -54,12 +57,31 @@ namespace Hotel_Management_System
 
         private void btnUsers_Click(object sender, EventArgs e)
         {
+            if (!string.Equals(currentRole, "Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("You are not authorized to open the Users page.", "Access Denied",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             LoadPage(new UsersControl());
         }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             Application.Exit();
+        }
+
+        private void btnLogout_Click(object sender, EventArgs e)
+        {
+            DialogResult result = MessageBox.Show("Are you sure you want to logout?", "Confirm Logout", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result == DialogResult.Yes)
+            {
+                Form1 loginForm = new Form1();
+                loginForm.Show();
+
+                this.Hide();
+            }
         }
     }
 }

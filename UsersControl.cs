@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 using System.Text.RegularExpressions;
+using Microsoft.Data.SqlClient;
 
 namespace Hotel_Management_System
 {
@@ -28,11 +29,11 @@ namespace Hotel_Management_System
             cmbRole.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbRole.Items.AddRange(new object[] { "Admin", "Receptionist" });
 
+            dgvUsers.Columns.Add("UserID", "User ID");
             dgvUsers.Columns.Add("Username", "Username");
             dgvUsers.Columns.Add("FullName", "Full Name");
             dgvUsers.Columns.Add("Role", "Role");
-            dgvUsers.Columns.Add("Password", "Password");
-            dgvUsers.Columns["Password"].Visible = false;
+            dgvUsers.Columns["UserID"].Visible = false;
             dgvUsers.ReadOnly = true;
             dgvUsers.AllowUserToAddRows = false;
             dgvUsers.MultiSelect = false;
@@ -43,6 +44,41 @@ namespace Hotel_Management_System
             btnAdd.Click += btnAdd_Click;
             btnEdit.Click += btnEdit_Click;
             btnDelete.Click += btnDelete_Click;
+            Load += UsersControl_Load;
+        }
+
+        private void UsersControl_Load(object? sender, EventArgs e)
+        {
+            LoadUsers();
+        }
+
+        private void LoadUsers()
+        {
+            try
+            {
+                using SqlConnection con = new SqlConnection(Database.connectionstring);
+                con.Open();
+
+                string query = "SELECT UserID, Username, FullName, Role FROM Users ORDER BY UserID";
+                using SqlCommand cmd = new SqlCommand(query, con);
+                using SqlDataReader reader = cmd.ExecuteReader();
+
+                dgvUsers.Rows.Clear();
+
+                while (reader.Read())
+                {
+                    dgvUsers.Rows.Add(
+                        reader["UserID"].ToString(),
+                        reader["Username"].ToString(),
+                        reader["FullName"].ToString(),
+                        reader["Role"].ToString()
+                    );
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading users: " + ex.Message, "Users", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void dgvUsers_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -50,9 +86,9 @@ namespace Hotel_Management_System
             if (e.RowIndex < 0) return;
 
             DataGridViewRow row = dgvUsers.Rows[e.RowIndex];
-            txtUsername.Text = (string)row.Cells["Username"].Value;
-            txtFullName.Text = (string)row.Cells["FullName"].Value;
-            cmbRole.SelectedItem = row.Cells["Role"].Value;
+            txtUsername.Text = row.Cells["Username"].Value?.ToString() ?? "";
+            txtFullName.Text = row.Cells["FullName"].Value?.ToString() ?? "";
+            cmbRole.SelectedItem = row.Cells["Role"].Value?.ToString();
             txtPassword.Clear();
         }
 
@@ -60,7 +96,35 @@ namespace Hotel_Management_System
         {
             if (!IsValid(true, null)) return;
 
-            dgvUsers.Rows.Add(txtUsername.Text.Trim(), txtFullName.Text.Trim(), cmbRole.Text, txtPassword.Text);
+            try
+            {
+                using SqlConnection con = new SqlConnection(Database.connectionstring);
+                con.Open();
+
+                string query = @"INSERT INTO Users (Username, PasswordHash, FullName, Role)
+                                 VALUES (@Username, @PasswordHash, @FullName, @Role)";
+
+                using SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@Username", txtUsername.Text.Trim());
+                cmd.Parameters.AddWithValue("@PasswordHash", txtPassword.Text);
+                cmd.Parameters.AddWithValue("@FullName", txtFullName.Text.Trim());
+                cmd.Parameters.AddWithValue("@Role", cmbRole.Text);
+
+                cmd.ExecuteNonQuery();
+            }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            {
+                MessageBox.Show("That username is already taken.", "Users", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error adding user: " + ex.Message, "Users", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            MessageBox.Show("User added successfully.", "Users");
+            LoadUsers();
             ClearForm();
         }
 
@@ -74,13 +138,54 @@ namespace Hotel_Management_System
             }
             if (!IsValid(false, row)) return;
 
-            row.Cells["Username"].Value = txtUsername.Text.Trim();
-            row.Cells["FullName"].Value = txtFullName.Text.Trim();
-            row.Cells["Role"].Value = cmbRole.Text;
-            if (txtPassword.Text.Length > 0)
+            int userId = Convert.ToInt32(row.Cells["UserID"].Value);
+            bool changePassword = txtPassword.Text.Length > 0;
+
+            try
             {
-                row.Cells["Password"].Value = txtPassword.Text;
+                using SqlConnection con = new SqlConnection(Database.connectionstring);
+                con.Open();
+
+                string query = changePassword
+                    ? @"UPDATE Users
+                        SET Username = @Username, FullName = @FullName, Role = @Role, PasswordHash = @PasswordHash
+                        WHERE UserID = @UserID"
+                    : @"UPDATE Users
+                        SET Username = @Username, FullName = @FullName, Role = @Role
+                        WHERE UserID = @UserID";
+
+                using SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@UserID", userId);
+                cmd.Parameters.AddWithValue("@Username", txtUsername.Text.Trim());
+                cmd.Parameters.AddWithValue("@FullName", txtFullName.Text.Trim());
+                cmd.Parameters.AddWithValue("@Role", cmbRole.Text);
+                if (changePassword)
+                {
+                    cmd.Parameters.AddWithValue("@PasswordHash", txtPassword.Text);
+                }
+
+                int result = cmd.ExecuteNonQuery();
+
+                if (result == 0)
+                {
+                    MessageBox.Show("User not found.", "Users", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    LoadUsers();
+                    return;
+                }
             }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            {
+                MessageBox.Show("That username is already taken.", "Users", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error editing user: " + ex.Message, "Users", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            MessageBox.Show("User updated successfully.", "Users");
+            LoadUsers();
             ClearForm();
         }
 
@@ -97,7 +202,34 @@ namespace Hotel_Management_System
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (answer != DialogResult.Yes) return;
 
-            dgvUsers.Rows.Remove(row);
+            int userId = Convert.ToInt32(row.Cells["UserID"].Value);
+
+            try
+            {
+                using SqlConnection con = new SqlConnection(Database.connectionstring);
+                con.Open();
+
+                string query = "DELETE FROM Users WHERE UserID = @UserID";
+                using SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@UserID", userId);
+
+                int rowsAffected = cmd.ExecuteNonQuery();
+
+                if (rowsAffected == 0)
+                {
+                    MessageBox.Show("User not found.", "Users", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    LoadUsers();
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error deleting user: " + ex.Message, "Users", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            MessageBox.Show("User deleted successfully.", "Users");
+            LoadUsers();
             ClearForm();
         }
 
@@ -110,7 +242,7 @@ namespace Hotel_Management_System
                 return Fail("Username must be 3 to 20 characters, start with a letter, and use only letters, numbers, dots, and underscores.", txtUsername);
 
             bool taken = dgvUsers.Rows.Cast<DataGridViewRow>().Any(r =>
-                r != editing && string.Equals((string)r.Cells["Username"].Value, username, StringComparison.OrdinalIgnoreCase));
+                r != editing && string.Equals(r.Cells["Username"].Value?.ToString(), username, StringComparison.OrdinalIgnoreCase));
             if (taken)
                 return Fail("That username is already taken.", txtUsername);
 

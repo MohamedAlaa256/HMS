@@ -113,6 +113,7 @@
             txtPassword.PasswordChar = '*';
             txtPassword.Size = new Size(268, 36);
             txtPassword.TabIndex = 3;
+            txtPassword.KeyDown += txtPassword_KeyDown;
             // 
             // button1
             // 

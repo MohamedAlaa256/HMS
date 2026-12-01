@@ -20,42 +20,53 @@ namespace Hotel_Management_System
             this.Dock = DockStyle.Fill;
            
         }
-        private void LoadGuests()
+
+        private void LoadGuests(string search = "")
         {
             SqlConnection con = new SqlConnection(Database.connectionstring);
-
-            try
-            {
-                con.Open();
-
-                string query = "SELECT * FROM Guests";
-
-                SqlCommand cmd = new SqlCommand(query, con);
-
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                dgvGuests.Rows.Clear();
-
-                while (reader.Read())
+            
+                try
                 {
-                    dgvGuests.Rows.Add(
-                        reader["GuestID"],
-                        reader["FullName"],
-                        reader["Phone"],
-                        reader["Email"],
-                        "Registered"
-                    );
-                }
+                    con.Open();
 
-                reader.Close();
-                con.Close();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message);
-                con.Close();
-            }
+                    string query = @"
+                SELECT GuestID, FullName, Phone, Email
+                FROM Guests
+                WHERE FullName LIKE @Search
+                   OR Phone LIKE @Search
+                   OR Email LIKE @Search";
+
+                    SqlCommand cmd = new SqlCommand(query, con);
+
+                    cmd.Parameters.Add("@Search", SqlDbType.NVarChar, 100)
+                        .Value = "%" + search + "%";
+
+                    SqlDataReader reader = cmd.ExecuteReader();
+
+                    dgvGuests.Rows.Clear();
+
+                    while (reader.Read())
+                    {
+                        dgvGuests.Rows.Add(
+                            reader["GuestID"],
+                            reader["FullName"],
+                            reader["Phone"],
+                            reader["Email"],
+                            "Registered"
+                        );
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message);
+                }
+                finally
+                {
+                    con.Close();
+                }
         }
+        
+
         private void GuestUserControl_Load(object sender, EventArgs e)
         {
             // Clear any default structures
@@ -292,25 +303,7 @@ namespace Hotel_Management_System
 
         private void txtSearchGuest_TextChanged(object sender, EventArgs e)
         {
-            string search = txtSearchGuest.Text.Trim().ToLower();
-
-            // Clear current selection before hiding rows
-            dgvGuests.CurrentCell = null;
-
-            foreach (DataGridViewRow row in dgvGuests.Rows)
-            {
-                if (row.IsNewRow)
-                    continue;
-
-                string name = row.Cells["FullName"].Value?.ToString().ToLower() ?? "";
-                string phone = row.Cells["Phone"].Value?.ToString().ToLower() ?? "";
-                string email = row.Cells["Email"].Value?.ToString().ToLower() ?? "";
-
-                row.Visible =
-                    name.Contains(search) ||
-                    phone.Contains(search) ||
-                    email.Contains(search);
-            }
+            LoadGuests(txtSearchGuest.Text.Trim());
         }
 
         private void dgvGuests_CellClick(object sender, DataGridViewCellEventArgs e)
