@@ -64,7 +64,7 @@ namespace Hotel_Management_System
         private void btnAdd_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(RoomNum.Text) ||
-                string.IsNullOrWhiteSpace(cmbRoomType.Text) ||
+                string.IsNullOrWhiteSpace(cmbRoomType.Text) || 
                 string.IsNullOrWhiteSpace(txtPrice.Text))
             {
                 MessageBox.Show("Please enter all required data.");
