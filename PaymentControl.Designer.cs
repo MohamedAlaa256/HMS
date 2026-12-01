@@ -69,8 +69,7 @@
             cmbGuestName.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbGuestName.FlatStyle = FlatStyle.System;
             cmbGuestName.FormattingEnabled = true;
-            cmbGuestName.Items.AddRange(new object[] { "ahmed", "mohamed", "mahmoud" });
-            cmbGuestName.Location = new Point(64, 163);
+            cmbGuestName.Location = new Point(63, 163);
             cmbGuestName.Name = "cmbGuestName";
             cmbGuestName.Size = new Size(526, 28);
             cmbGuestName.TabIndex = 31;

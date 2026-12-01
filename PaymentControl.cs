@@ -8,6 +8,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml.Linq;
+using Microsoft.Data.SqlClient;
+using System.Configuration;
 
 namespace Hotel_Management_System
 {
@@ -16,6 +18,8 @@ namespace Hotel_Management_System
         public PaymentControl()
         {
             InitializeComponent();
+            TestConnection();
+            LoadGuests();
             this.Dock = DockStyle.Fill;
         }
 
@@ -56,9 +60,92 @@ namespace Hotel_Management_System
                 cmbPaymentStatus.Focus();
                 return;
             }
+            int bookingID;
 
-            
+            string connectionString =
+                @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=HMSDB;Integrated Security=True;TrustServerCertificate=True";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query = @"
+                SELECT b.BookingID
+                FROM Bookings b
+                INNER JOIN Guests g ON b.GuestID = g.GuestID
+                WHERE g.FullName = @GuestName";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@GuestName", cmbGuestName.SelectedItem.ToString());
+
+                    object result = command.ExecuteScalar();
+
+                    if (result == null)
+                    {
+                        MessageBox.Show("No booking found for this guest.");
+                        return;
+                    }
+
+                    bookingID = Convert.ToInt32(result);
+                }
+            }
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query = @"
+                INSERT INTO Payments
+                (BookingID, Amount, PaymentMethod, PaymentStatus)
+                VALUES
+                (@BookingID, @Amount, @PaymentMethod, @PaymentStatus)";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@BookingID", bookingID);
+                    command.Parameters.AddWithValue("@Amount", amount);
+                    command.Parameters.AddWithValue("@PaymentMethod", cmbPaymentMethod.SelectedItem.ToString());
+                    command.Parameters.AddWithValue("@PaymentStatus", cmbPaymentStatus.SelectedItem.ToString());
+
+                    command.ExecuteNonQuery();
+                }
+            }
+
             MessageBox.Show("Payment processed successfully", "Success");
+        }
+        private void TestConnection()
+        {
+            string connectionString =
+            @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=HMSDB;Integrated Security=True;TrustServerCertificate=True";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+            }
+        }
+        private void LoadGuests()
+        {
+            string connectionString =
+                @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=HMSDB;Integrated Security=True;TrustServerCertificate=True";
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                string query = "SELECT GuestID, FullName FROM Guests";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                using (SqlDataReader reader = command.ExecuteReader())
+                {
+                    cmbGuestName.Items.Clear();
+
+                    while (reader.Read())
+                    {
+                        cmbGuestName.Items.Add(reader["FullName"].ToString());
+                    }
+                }
+            }
         }
     }
 }   
