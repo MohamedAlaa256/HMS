@@ -18,7 +18,6 @@ namespace Hotel_Management_System
         public PaymentControl()
         {
             InitializeComponent();
-            TestConnection();
             LoadGuests();
             this.Dock = DockStyle.Fill;
         }
@@ -114,16 +113,7 @@ namespace Hotel_Management_System
 
             MessageBox.Show("Payment processed successfully", "Success");
         }
-        private void TestConnection()
-        {
-            string connectionString =
-            @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=HMSDB;Integrated Security=True;TrustServerCertificate=True";
-
-            using (SqlConnection connection = new SqlConnection(connectionString))
-            {
-                connection.Open();
-            }
-        }
+        
         private void LoadGuests()
         {
             string connectionString =
