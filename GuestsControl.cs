@@ -30,11 +30,12 @@ namespace Hotel_Management_System
                     con.Open();
 
                     string query = @"
-                SELECT GuestID, FullName, Phone, Email
+                SELECT GuestID, FullName, Phone, Email,Status
                 FROM Guests
                 WHERE FullName LIKE @Search
                    OR Phone LIKE @Search
-                   OR Email LIKE @Search";
+                   OR Email LIKE @Search
+                   OR Status LIKE @Search";
 
                     SqlCommand cmd = new SqlCommand(query, con);
 
@@ -52,7 +53,7 @@ namespace Hotel_Management_System
                             reader["FullName"],
                             reader["Phone"],
                             reader["Email"],
-                            "Registered"
+                            reader["Status"]
                         );
                     }
                 }
@@ -148,17 +149,12 @@ namespace Hotel_Management_System
         }
         private void EditGuest()
         {
-            if (dgvGuests.CurrentRow == null)
-            {
-                MessageBox.Show("Please select a guest to edit.");
-                return;
-            }
-
             int guestID = Convert.ToInt32(
                 dgvGuests.CurrentRow.Cells["GuestID"].Value
             );
 
             SqlConnection con = new SqlConnection(Database.connectionstring);
+            SqlCommand cmd = null;
 
             try
             {
@@ -170,7 +166,7 @@ namespace Hotel_Management_System
                              Email = @Email
                          WHERE GuestID = @GuestID";
 
-                SqlCommand cmd = new SqlCommand(query, con);
+                cmd = new SqlCommand(query, con);
 
                 cmd.Parameters.AddWithValue("@GuestID", guestID);
                 cmd.Parameters.AddWithValue("@FullName", txtFullName.Text.Trim());
@@ -178,9 +174,6 @@ namespace Hotel_Management_System
                 cmd.Parameters.AddWithValue("@Email", txtEmail.Text.Trim());
 
                 int result = cmd.ExecuteNonQuery();
-
-                cmd.Dispose();
-                con.Close();
 
                 if (result > 0)
                 {
@@ -196,29 +189,38 @@ namespace Hotel_Management_System
             catch (Exception ex)
             {
                 MessageBox.Show("Error editing guest: " + ex.Message);
+            }
+            finally
+            {
+                if (cmd != null)
+                    cmd.Dispose();
 
                 if (con.State == ConnectionState.Open)
                     con.Close();
+
+                con.Dispose();
             }
         }
         private void btnEdit_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtFullName.Text) ||
-            string.IsNullOrWhiteSpace(txtPhone.Text) ||
-            string.IsNullOrWhiteSpace(txtEmail.Text))
+                string.IsNullOrWhiteSpace(txtPhone.Text) ||
+                string.IsNullOrWhiteSpace(txtEmail.Text))
             {
                 MessageBox.Show("Please fill in all guest information.");
                 return;
             }
+
             if (dgvGuests.CurrentRow == null)
             {
-                MessageBox.Show("Please select a guest to edit.", "No Selection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please select a guest to edit.",
+                    "No Selection",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
                 return;
             }
-          
-       
+
             EditGuest();
-            ClearInputs();
         }
         private void DeleteGuest()
         {
@@ -285,13 +287,8 @@ namespace Hotel_Management_System
                 MessageBox.Show("Please select a guest to delete.", "No Selection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            DialogResult result = MessageBox.Show("Are you sure you want to delete this guest?", "Confirm Deletion", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (result == DialogResult.Yes)
-            {
-                DeleteGuest();
-                MessageBox.Show("Guest deleted successfully.", "Deletion Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                ClearInputs();
-            }
+         
+            DeleteGuest();
         }
         private void ClearInputs()
         {
