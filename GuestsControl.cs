@@ -222,6 +222,7 @@ namespace Hotel_Management_System
 
             EditGuest();
         }
+
         private void DeleteGuest()
         {
             if (dgvGuests.CurrentRow == null)
@@ -249,7 +250,32 @@ namespace Hotel_Management_System
             try
             {
                 con.Open();
+                string checkQuery = @"SELECT COUNT(*)
+                              FROM Bookings
+                              WHERE GuestID = @GuestID";
 
+                SqlCommand checkCmd = new SqlCommand(checkQuery, con);
+
+                checkCmd.Parameters.AddWithValue("@GuestID", guestID);
+
+                int bookingCount = Convert.ToInt32(checkCmd.ExecuteScalar());
+
+                checkCmd.Dispose();
+
+                // mmno3 ya rgola
+                if (bookingCount > 0)
+                {
+                    MessageBox.Show(
+                        "Cannot delete this guest because they have booking records.",
+                        "Delete Not Allowed",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+
+                    return;
+                }
+
+                // ems7 lw mfish bookings
                 string query = "DELETE FROM Guests WHERE GuestID = @GuestID";
 
                 SqlCommand cmd = new SqlCommand(query, con);
@@ -259,11 +285,11 @@ namespace Hotel_Management_System
                 int rowsAffected = cmd.ExecuteNonQuery();
 
                 cmd.Dispose();
-                con.Close();
 
                 if (rowsAffected > 0)
                 {
                     MessageBox.Show("Guest deleted successfully.");
+
                     LoadGuests();
                     ClearInputs();
                 }
@@ -275,11 +301,16 @@ namespace Hotel_Management_System
             catch (Exception ex)
             {
                 MessageBox.Show("Error deleting guest: " + ex.Message);
-
+            }
+            finally
+            {
                 if (con.State == ConnectionState.Open)
                     con.Close();
+
+                con.Dispose();
             }
         }
+
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (dgvGuests.CurrentRow == null)
