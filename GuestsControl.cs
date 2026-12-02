@@ -30,11 +30,12 @@ namespace Hotel_Management_System
                     con.Open();
 
                     string query = @"
-                SELECT GuestID, FullName, Phone, Email
+                SELECT GuestID, FullName, Phone, Email,Status
                 FROM Guests
                 WHERE FullName LIKE @Search
                    OR Phone LIKE @Search
-                   OR Email LIKE @Search";
+                   OR Email LIKE @Search
+                   OR Status LIKE @Search";
 
                     SqlCommand cmd = new SqlCommand(query, con);
 
@@ -52,7 +53,7 @@ namespace Hotel_Management_System
                             reader["FullName"],
                             reader["Phone"],
                             reader["Email"],
-                            "Registered"
+                            reader["Status"]
                         );
                     }
                 }
@@ -286,13 +287,8 @@ namespace Hotel_Management_System
                 MessageBox.Show("Please select a guest to delete.", "No Selection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            DialogResult result = MessageBox.Show("Are you sure you want to delete this guest?", "Confirm Deletion", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (result == DialogResult.Yes)
-            {
-                DeleteGuest();
-                MessageBox.Show("Guest deleted successfully.", "Deletion Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                ClearInputs();
-            }
+         
+            DeleteGuest();
         }
         private void ClearInputs()
         {
