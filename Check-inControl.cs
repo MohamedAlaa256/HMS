@@ -32,7 +32,7 @@ namespace Hotel_Management_System
 
                 string query = @"SELECT GuestID, FullName
                                  FROM Guests
-                                 WHERE Status = 'Registered'";
+                                 WHERE Status = 'Registered' OR Status = 'Checked Out'";
 
                 SqlCommand cmd = new SqlCommand(query, con);
 
