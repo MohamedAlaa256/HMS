@@ -73,32 +73,43 @@
             // 
             // btnConnect
             // 
+            btnConnect.BackColor = Color.Green;
+            btnConnect.FlatAppearance.BorderColor = Color.Green;
+            btnConnect.FlatStyle = FlatStyle.Flat;
+            btnConnect.ForeColor = Color.White;
             btnConnect.Location = new Point(72, 147);
             btnConnect.Name = "btnConnect";
             btnConnect.Size = new Size(264, 29);
             btnConnect.TabIndex = 4;
             btnConnect.Text = "Connect";
-            btnConnect.UseVisualStyleBackColor = true;
+            btnConnect.UseVisualStyleBackColor = false;
             btnConnect.Click += btnConnect_Click;
             // 
             // btnSend
             // 
+            btnSend.BackColor = Color.Silver;
+            btnSend.FlatAppearance.BorderColor = Color.Silver;
+            btnSend.FlatStyle = FlatStyle.Flat;
             btnSend.Location = new Point(410, 147);
             btnSend.Name = "btnSend";
             btnSend.Size = new Size(240, 29);
             btnSend.TabIndex = 5;
             btnSend.Text = "Send";
-            btnSend.UseVisualStyleBackColor = true;
+            btnSend.UseVisualStyleBackColor = false;
             btnSend.Click += btnSend_Click;
             // 
             // btnDisconnect
             // 
+            btnDisconnect.BackColor = Color.Red;
+            btnDisconnect.FlatAppearance.BorderColor = Color.Red;
+            btnDisconnect.FlatStyle = FlatStyle.Flat;
+            btnDisconnect.ForeColor = Color.White;
             btnDisconnect.Location = new Point(72, 201);
             btnDisconnect.Name = "btnDisconnect";
             btnDisconnect.Size = new Size(264, 29);
             btnDisconnect.TabIndex = 6;
             btnDisconnect.Text = "Disconnect";
-            btnDisconnect.UseVisualStyleBackColor = true;
+            btnDisconnect.UseVisualStyleBackColor = false;
             btnDisconnect.Click += btnDisconnect_Click;
             // 
             // lblStatus
