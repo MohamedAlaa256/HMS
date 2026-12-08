@@ -83,5 +83,20 @@ namespace Hotel_Management_System
                 this.Hide();
             }
         }
+
+        private void btnReports_Click(object sender, EventArgs e)
+        {
+            LoadPage(new ReportsControl());
+        }
+
+        private void btnServer_Click(object sender, EventArgs e)
+        {
+            new ServerForm().Show();
+        }
+
+        private void btnClient_Click(object sender, EventArgs e)
+        {
+            new ClientForm().Show();
+        }
     }
 }

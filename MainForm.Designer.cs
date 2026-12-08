@@ -30,6 +30,11 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             panel1 = new Panel();
+            btnClient = new Button();
+            btnServer = new Button();
+            btnReports = new Button();
+            pictureBox8 = new PictureBox();
+            btnLogout = new Button();
             pictureBox7 = new PictureBox();
             btnUsers = new Button();
             pictureBox6 = new PictureBox();
@@ -45,9 +50,11 @@
             label1 = new Label();
             pictureBox1 = new PictureBox();
             centerPanel = new Panel();
-            btnLogout = new Button();
-            pictureBox8 = new PictureBox();
+            pictureBox9 = new PictureBox();
+            pictureBox10 = new PictureBox();
+            pictureBox11 = new PictureBox();
             panel1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)pictureBox8).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox7).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox6).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox4).BeginInit();
@@ -55,13 +62,21 @@
             ((System.ComponentModel.ISupportInitialize)pictureBox3).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox2).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)pictureBox8).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox9).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox10).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox11).BeginInit();
             SuspendLayout();
             // 
             // panel1
             // 
             panel1.BackColor = Color.FromArgb(14, 17, 26);
             panel1.BackgroundImageLayout = ImageLayout.Zoom;
+            panel1.Controls.Add(pictureBox11);
+            panel1.Controls.Add(pictureBox10);
+            panel1.Controls.Add(pictureBox9);
+            panel1.Controls.Add(btnClient);
+            panel1.Controls.Add(btnServer);
+            panel1.Controls.Add(btnReports);
             panel1.Controls.Add(pictureBox8);
             panel1.Controls.Add(btnLogout);
             panel1.Controls.Add(pictureBox7);
@@ -81,8 +96,74 @@
             panel1.Dock = DockStyle.Left;
             panel1.Location = new Point(0, 0);
             panel1.Name = "panel1";
-            panel1.Size = new Size(276, 585);
+            panel1.Size = new Size(276, 707);
             panel1.TabIndex = 0;
+            // 
+            // btnClient
+            // 
+            btnClient.BackColor = Color.FromArgb(42, 52, 74);
+            btnClient.BackgroundImageLayout = ImageLayout.Zoom;
+            btnClient.FlatStyle = FlatStyle.Flat;
+            btnClient.ForeColor = Color.White;
+            btnClient.Location = new Point(99, 613);
+            btnClient.Name = "btnClient";
+            btnClient.Size = new Size(90, 41);
+            btnClient.TabIndex = 17;
+            btnClient.Text = "Client";
+            btnClient.UseVisualStyleBackColor = false;
+            btnClient.Click += btnClient_Click;
+            // 
+            // btnServer
+            // 
+            btnServer.BackColor = Color.FromArgb(42, 52, 74);
+            btnServer.BackgroundImageLayout = ImageLayout.Zoom;
+            btnServer.FlatStyle = FlatStyle.Flat;
+            btnServer.ForeColor = Color.White;
+            btnServer.Location = new Point(99, 566);
+            btnServer.Name = "btnServer";
+            btnServer.Size = new Size(90, 41);
+            btnServer.TabIndex = 16;
+            btnServer.Text = "Server";
+            btnServer.UseVisualStyleBackColor = false;
+            btnServer.Click += btnServer_Click;
+            // 
+            // btnReports
+            // 
+            btnReports.BackColor = Color.FromArgb(42, 52, 74);
+            btnReports.BackgroundImageLayout = ImageLayout.Zoom;
+            btnReports.FlatStyle = FlatStyle.Flat;
+            btnReports.ForeColor = Color.White;
+            btnReports.Location = new Point(99, 519);
+            btnReports.Name = "btnReports";
+            btnReports.Size = new Size(90, 41);
+            btnReports.TabIndex = 15;
+            btnReports.Text = "Reports";
+            btnReports.UseVisualStyleBackColor = false;
+            btnReports.Click += btnReports_Click;
+            // 
+            // pictureBox8
+            // 
+            pictureBox8.Image = Properties.Resources.logout;
+            pictureBox8.Location = new Point(33, 660);
+            pictureBox8.Name = "pictureBox8";
+            pictureBox8.Size = new Size(60, 39);
+            pictureBox8.SizeMode = PictureBoxSizeMode.Zoom;
+            pictureBox8.TabIndex = 14;
+            pictureBox8.TabStop = false;
+            // 
+            // btnLogout
+            // 
+            btnLogout.BackColor = Color.FromArgb(42, 52, 74);
+            btnLogout.BackgroundImageLayout = ImageLayout.Zoom;
+            btnLogout.FlatStyle = FlatStyle.Flat;
+            btnLogout.ForeColor = Color.White;
+            btnLogout.Location = new Point(99, 660);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(90, 41);
+            btnLogout.TabIndex = 13;
+            btnLogout.Text = "Logout";
+            btnLogout.UseVisualStyleBackColor = false;
+            btnLogout.Click += btnLogout_Click;
             // 
             // pictureBox7
             // 
@@ -256,38 +337,44 @@
             centerPanel.Dock = DockStyle.Fill;
             centerPanel.Location = new Point(276, 0);
             centerPanel.Name = "centerPanel";
-            centerPanel.Size = new Size(737, 585);
+            centerPanel.Size = new Size(736, 707);
             centerPanel.TabIndex = 1;
             // 
-            // btnLogout
+            // pictureBox9
             // 
-            btnLogout.BackColor = Color.FromArgb(42, 52, 74);
-            btnLogout.BackgroundImageLayout = ImageLayout.Zoom;
-            btnLogout.FlatStyle = FlatStyle.Flat;
-            btnLogout.ForeColor = Color.White;
-            btnLogout.Location = new Point(99, 528);
-            btnLogout.Name = "btnLogout";
-            btnLogout.Size = new Size(90, 41);
-            btnLogout.TabIndex = 13;
-            btnLogout.Text = "Logout";
-            btnLogout.UseVisualStyleBackColor = false;
-            btnLogout.Click += btnLogout_Click;
+            pictureBox9.Image = Properties.Resources.Reports;
+            pictureBox9.Location = new Point(33, 519);
+            pictureBox9.Name = "pictureBox9";
+            pictureBox9.Size = new Size(60, 39);
+            pictureBox9.SizeMode = PictureBoxSizeMode.Zoom;
+            pictureBox9.TabIndex = 18;
+            pictureBox9.TabStop = false;
             // 
-            // pictureBox8
+            // pictureBox10
             // 
-            pictureBox8.Image = Properties.Resources.logout;
-            pictureBox8.Location = new Point(33, 528);
-            pictureBox8.Name = "pictureBox8";
-            pictureBox8.Size = new Size(60, 39);
-            pictureBox8.SizeMode = PictureBoxSizeMode.Zoom;
-            pictureBox8.TabIndex = 14;
-            pictureBox8.TabStop = false;
+            pictureBox10.Image = Properties.Resources.Server;
+            pictureBox10.Location = new Point(33, 568);
+            pictureBox10.Name = "pictureBox10";
+            pictureBox10.Size = new Size(60, 39);
+            pictureBox10.SizeMode = PictureBoxSizeMode.Zoom;
+            pictureBox10.TabIndex = 19;
+            pictureBox10.TabStop = false;
+            // 
+            // pictureBox11
+            // 
+            pictureBox11.Image = Properties.Resources.Client;
+            pictureBox11.Location = new Point(33, 613);
+            pictureBox11.Name = "pictureBox11";
+            pictureBox11.Size = new Size(60, 39);
+            pictureBox11.SizeMode = PictureBoxSizeMode.Zoom;
+            pictureBox11.TabIndex = 20;
+            pictureBox11.TabStop = false;
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1013, 585);
+            ClientSize = new Size(1012, 707);
             Controls.Add(centerPanel);
             Controls.Add(panel1);
             MaximizeBox = false;
@@ -296,6 +383,7 @@
             FormClosing += MainForm_FormClosing;
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)pictureBox8).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox7).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox6).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox4).EndInit();
@@ -303,7 +391,9 @@
             ((System.ComponentModel.ISupportInitialize)pictureBox3).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox2).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
-            ((System.ComponentModel.ISupportInitialize)pictureBox8).EndInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox9).EndInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox10).EndInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox11).EndInit();
             ResumeLayout(false);
         }
 
@@ -327,5 +417,11 @@
         private Button btnUsers;
         private Button btnLogout;
         private PictureBox pictureBox8;
+        private Button btnClient;
+        private Button btnServer;
+        private Button btnReports;
+        private PictureBox pictureBox11;
+        private PictureBox pictureBox10;
+        private PictureBox pictureBox9;
     }
 }
